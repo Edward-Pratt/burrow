@@ -16,16 +16,15 @@ A Linux-first desktop app for servers and databases, in Rust + GTK4 (gtk4-rs + r
 
 ## Checks
 
-CI runs exactly these. Run all four before every commit:
+CI runs exactly these. Run all three before every commit:
 
 ```sh
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-.github/check-file-length
 ```
 
-- Source files stay under 300 lines. `check-file-length` fails on a changed file over that which grew, or a new one, unless its first 10 lines say `modular-exempt: <reason>` (one cohesive unit, generated, or a table); a move or a cut of a long file passes. Touching a long file: move the part you change into its own module first, then change it.
+- Split code by responsibility, never by line count. About 300 lines is a prompt to ask whether a file does two jobs, not a limit, and nothing checks length. One job: leave the file whole. A change that only moves code goes in its own commit.
 - CI also checks that `burrow-api` builds for Android: `cargo check -p burrow-api --target aarch64-linux-android` (after `rustup target add aarch64-linux-android`).
 - `crates/burrow-core/tests/ssh.rs` starts a throwaway `sshd` per test. It skips silently if `/usr/bin/sshd` is missing, so check those tests actually ran.
 - Put unit tests in the module they test, in a `#[cfg(test)] mod tests`.
