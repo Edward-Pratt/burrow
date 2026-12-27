@@ -125,6 +125,9 @@ pub fn remote(
     on_resize: impl Fn(u16, u16) + 'static,
 ) -> vte4::Terminal {
     let terminal = base(on_title);
+    // Without a PTY of its own VTE sends ^H for Backspace. The server's PTY
+    // expects ^?, so a prompt with no line editing would show ^H instead.
+    terminal.set_backspace_binding(vte4::EraseBinding::AsciiDelete);
     terminal.connect_commit(move |_, text, _| on_input(text.as_bytes().to_vec()));
 
     // VTE has no signal for "the grid changed size" when it has no PTY of
